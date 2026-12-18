@@ -137,15 +137,18 @@ sub get_long_read_status {
 sub get_long_read_transcribed_strand {
     my ($sam_entry) = @_;
 
-    my @fields = $sam_entry->get_fields();
-    @fields = @fields[11..$#fields];
-    
-    if (my $TS_field = grep { /^ts:A:/ } @fields) {
-        my @pts = split(":", $TS_field);
-        return($pts[2]);
-    }
-    else {
+    # genomic strand of the transcript according to splicing, or undef if splicing doesn't tell.
+    my $ts = $sam_entry->get_minimap2_ts();
+    unless (defined $ts) {
         return(undef);
     }
-}
 
+    # ts is relative to the read, so it must be combined with the aligned strand.
+    my $aligned_strand = $sam_entry->get_query_strand();
+    if ($ts eq '+') {
+        return($aligned_strand);
+    }
+    else {
+        return( ($aligned_strand eq '+') ? '-' : '+');
+    }
+}

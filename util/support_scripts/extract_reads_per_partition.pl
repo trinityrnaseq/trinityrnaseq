@@ -130,9 +130,16 @@ main: {
 
             if (! $sam_entry->is_paired()) {
 				
-                # if long read, already put in the proper orientation.
-
-                if (! $long_read_status) {
+                if ($long_read_status) {
+                    # long reads should already be in the transcribed orientation, unless splicing indicates
+                    # otherwise. SAM_strand_separator.pl puts those with the transcript's strand, so
+                    # the sequence must be flipped to match.
+                    my $ts = $sam_entry->get_minimap2_ts();
+                    if (defined($ts) && $ts eq '-') {
+                        $seq = &reverse_complement($seq);
+                    }
+                }
+                else {
                     if ($SS_lib_type !~ /^(F|R)$/) {
                         confess "Error, read is not paired but SS_lib_type set to paired: $SS_lib_type\nread:\n$_";
                     }

@@ -481,6 +481,23 @@ sub get_query_strand {
 }
 
 ####
+sub get_minimap2_ts {
+    my $self = shift;
+
+    # minimap2 ts:A tag, set on spliced alignments: the transcript strand relative to the read as
+    # sequenced ('+' = the read runs in the direction of transcription). It is not a genomic strand.
+    # Returns '+' or '-', or undef if there is no such tag.
+
+    my @fields = $self->get_fields();
+    foreach my $field (@fields[11..$#fields]) {
+        if ($field =~ /^ts:A:([+-])$/) {
+            return($1);
+        }
+    }
+    return(undef);
+}
+
+####
 sub get_query_transcribed_strand {
 	my $self = shift;
     my ($SS_lib_type) = @_;

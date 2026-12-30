@@ -1,3 +1,10 @@
+# Trinity-v2.16.6 (unreleased)
+- run_DE_analysis.pl --method voom: the log fold change had the wrong sign when R sorted the first condition of a
+  contrast after the second, e.g. Z vs A with --contrasts or --reference_sample. Default all-pairwise runs could also be
+  affected where Perl and R sort the names differently (e.g. WT vs ko in an en_US locale). P-values and FDRs were
+  correct, but analyze_diff_expr.pl uses the sign, so its *-UP.subset files were swapped for those contrasts.
+  edgeR and DESeq2 results are not affected (#1486, thanks @ReneMalenfant)
+
 # Trinity-v2.16.5 November 25, 2026
 - New optional 'make jars' rebuilds Butterfly.jar and util/support_scripts/ExitTester.jar from source (needs a JDK 8 or
   later: javac and jar). The release still ships both jars, so 'make' needs only a Java runtime. ExitTester.java is now

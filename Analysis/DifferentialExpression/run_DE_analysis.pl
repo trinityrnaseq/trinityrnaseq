@@ -603,7 +603,8 @@ sub run_limma_voom_sample_pair {
     print $ofh "rnaseqMatrix = data[,col_ordering]\n";
     print $ofh "rnaseqMatrix = round(rnaseqMatrix)\n";
     print $ofh "rnaseqMatrix = rnaseqMatrix[rowSums(cpm(rnaseqMatrix) > $MIN_CPM) >= $MIN_REPS,]\n";
-    print $ofh "conditions = factor(c(rep(\"$sample_A\", $num_rep_A), rep(\"$sample_B\", $num_rep_B)))\n";
+    # set the level order explicitly: R's default is alphabetical, and coef=2 below must always be B/A
+    print $ofh "conditions = factor(c(rep(\"$sample_A\", $num_rep_A), rep(\"$sample_B\", $num_rep_B)), levels=c(\"$sample_A\", \"$sample_B\"))\n";
     print $ofh "\n";
     print $ofh "design = model.matrix(~conditions)\n";
     print $ofh "## TMM normalize data\n";
